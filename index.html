@@ -18,6 +18,17 @@
 <body>
 <h1>Tap a button to launch Android Settings</h1>
 
+<script>
+  // Cache-buster: WebView on the head unit caches aggressively, so redirect
+  // to a unique URL on every load (only once — the ?v= load doesn't re-loop).
+  (function () {
+    try {
+      if (location.search.indexOf("v=") === -1) {
+        location.replace(location.pathname + "?v=" + Date.now() + location.hash);
+      }
+    } catch (e) {}
+  })();
+</script>
 <!-- Auto-fire attempts -->
 <script>
   var attempts = [
