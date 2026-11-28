@@ -59,6 +59,12 @@
 <a class="btn" href="android-app://com.android.car.settings">Car Settings (android-app link)</a>
 <a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end">Legacy Settings (component)</a>
 
+<h2>Diagnostics — do any of these open an app?</h2>
+<a class="btn" href="tel:+10000000000">tel: (dialer)</a>
+<a class="btn" href="geo:0,0?q=London">geo: (maps)</a>
+<a class="btn" href="market://details?id=com.android.vending">market: (Play Store)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;end">Home launcher intent</a>
+
 <button onclick="tryAll()">Retry all attempts</button>
 
 <pre id="log"></pre>
