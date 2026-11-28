@@ -1,11 +1,63 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My MG4</title>
+<title>Open Settings</title>
+<style>
+  body { font-family: sans-serif; background: #111; color: #eee; padding: 16px; }
+  h1 { font-size: 1.2em; }
+  button, a.btn {
+    display: block; width: 100%; margin: 10px 0; padding: 16px;
+    font-size: 1em; border: 1px solid #555; border-radius: 8px;
+    background: #222; color: #eee; text-align: center; text-decoration: none;
+  }
+  #log { font-family: monospace; font-size: 12px; color: #9f9; white-space: pre-wrap; }
+</style>
 </head>
-<body style="background:#111;color:white;text-align:center;font-family:Arial">
-<h1>MG4 Connected!</h1>
-<p>My personal car webpage is working.</p>
+<body>
+<h1>Tap a button to launch Android Settings</h1>
+
+<!-- Auto-fire attempts -->
+<script>
+  var attempts = [
+    // 1. Direct settings action
+    "intent:#Intent;action=android.settings.SETTINGS;end",
+    // 2. Launch the Settings app by package (works if settings lives in com.android.settings)
+    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.settings;end",
+    // 3. android-app deep link (WebView resolves these to intents natively)
+    "android-app://com.android.settings",
+    // 4. Generic launcher action on the settings component
+    "intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end"
+  ];
+
+  function note(msg) {
+    var log = document.getElementById("log");
+    if (log) log.textContent += msg + "\n";
+  }
+
+  function tryAll() {
+    attempts.forEach(function (uri, i) {
+      setTimeout(function () {
+        note((i + 1) + ". trying " + uri);
+        try { window.location.href = uri; }
+        catch (e) { note("   error: " + e); }
+      }, i * 700);
+    });
+  }
+
+  // Try once on load; if the WebView requires a user gesture, the buttons below will work.
+  tryAll();
+</script>
+
+<!-- Manual fallbacks: tap any of these -->
+<a class="btn" href="intent:#Intent;action=android.settings.SETTINGS;end">Settings (intent action)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.settings;end">Settings app (package)</a>
+<a class="btn" href="android-app://com.android.settings">Settings (android-app link)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end">Settings (component)</a>
+
+<button onclick="tryAll()">Retry all attempts</button>
+
+<pre id="log"></pre>
 </body>
 </html>
