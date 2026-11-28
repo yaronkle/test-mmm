@@ -21,13 +21,15 @@
 <!-- Auto-fire attempts -->
 <script>
   var attempts = [
-    // 1. Direct settings action
+    // 1. Direct settings action (mapped by CarSettings on AAOS)
     "intent:#Intent;action=android.settings.SETTINGS;end",
-    // 2. Launch the Settings app by package (works if settings lives in com.android.settings)
-    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.settings;end",
-    // 3. android-app deep link (WebView resolves these to intents natively)
-    "android-app://com.android.settings",
-    // 4. Generic launcher action on the settings component
+    // 2. Android Automotive: explicit CarSettings component (no intent-filter needed)
+    "intent:#Intent;action=android.intent.action.MAIN;component=com.android.car.settings/.CarSettingsActivity;end",
+    // 3. AAOS: launch CarSettings app by package
+    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.car.settings;end",
+    // 4. android-app deep link to the Car Settings package
+    "android-app://com.android.car.settings",
+    // 5. Legacy phone-style Settings (in case this unit runs the standard AOSP one)
     "intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end"
   ];
 
@@ -52,9 +54,10 @@
 
 <!-- Manual fallbacks: tap any of these -->
 <a class="btn" href="intent:#Intent;action=android.settings.SETTINGS;end">Settings (intent action)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.settings;end">Settings app (package)</a>
-<a class="btn" href="android-app://com.android.settings">Settings (android-app link)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end">Settings (component)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.car.settings/.CarSettingsActivity;end">Car Settings (component)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.car.settings;end">Car Settings (package)</a>
+<a class="btn" href="android-app://com.android.car.settings">Car Settings (android-app link)</a>
+<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end">Legacy Settings (component)</a>
 
 <button onclick="tryAll()">Retry all attempts</button>
 
