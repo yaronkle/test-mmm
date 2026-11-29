@@ -76,6 +76,40 @@
 <a class="btn" href="market://details?id=com.android.vending">market: (Play Store)</a>
 <a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;end">Home launcher intent</a>
 
+<h2>Fingerprint</h2>
+<details>
+  <summary>Raw window interfaces (Object.keys(window))</summary>
+  <pre id="fp-interfaces"></pre>
+</details>
+<pre id="fingerprint"></pre>
+<script>
+(() => {
+  const results = {
+    userAgent: navigator.userAgent,
+    url: location.href,
+    protocols: [...document.querySelectorAll('a')]
+      .map(a => a.protocol),
+    globals: Object.getOwnPropertyNames(window)
+      .filter(x => /android|mg|native|bridge|shell/i.test(x)),
+    interfaces: Object.keys(window),
+    webview: /wv/.test(navigator.userAgent),
+    secureContext: window.isSecureContext
+  };
+
+  console.log(results);
+  // On the head unit there's no devtools console, so mirror the result on-page.
+  const fp = document.getElementById('fingerprint');
+  if (fp) {
+    const display = Object.fromEntries(Object.entries(results).filter(([k]) => k !== 'interfaces'));
+    display['interfaceCount'] = results.interfaces.length;
+    fp.textContent = JSON.stringify(display, null, 2);
+  }
+  const fi = document.getElementById('fp-interfaces');
+  if (fi) fi.textContent = results.interfaces.join('\n');
+  return results;
+})();
+</script>
+
 <button onclick="tryAll()">Retry all attempts</button>
 
 <pre id="log"></pre>
