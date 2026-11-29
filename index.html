@@ -1,117 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open Settings</title>
-<style>
-  body { font-family: sans-serif; background: #111; color: #eee; padding: 16px; }
-  h1 { font-size: 1.2em; }
-  button, a.btn {
-    display: block; width: 100%; margin: 10px 0; padding: 16px;
-    font-size: 1em; border: 1px solid #555; border-radius: 8px;
-    background: #222; color: #eee; text-align: center; text-decoration: none;
-  }
-  #log { font-family: monospace; font-size: 12px; color: #9f9; white-space: pre-wrap; }
-</style>
-</head>
-<body>
-<h1>Tap a button to launch Android Settings</h1>
+<html>
+<body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
+<h3>MG4 WebView Diagnostics</h3>
+<pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
 
 <script>
-  // Cache-buster: WebView on the head unit caches aggressively, so redirect
-  // to a unique URL on every load (only once — the ?v= load doesn't re-loop).
-  (function () {
-    try {
-      if (location.search.indexOf("v=") === -1) {
-        location.replace(location.pathname + "?v=" + Date.now() + location.hash);
-      }
-    } catch (e) {}
-  })();
-</script>
-<!-- Auto-fire attempts -->
-<script>
-  var attempts = [
-    // 1. Direct settings action (mapped by CarSettings on AAOS)
-    "intent:#Intent;action=android.settings.SETTINGS;end",
-    // 2. Android Automotive: explicit CarSettings component (no intent-filter needed)
-    "intent:#Intent;action=android.intent.action.MAIN;component=com.android.car.settings/.CarSettingsActivity;end",
-    // 3. AAOS: launch CarSettings app by package
-    "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.car.settings;end",
-    // 4. android-app deep link to the Car Settings package
-    "android-app://com.android.car.settings",
-    // 5. Legacy phone-style Settings (in case this unit runs the standard AOSP one)
-    "intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end"
-  ];
-
-  function note(msg) {
-    var log = document.getElementById("log");
-    if (log) log.textContent += msg + "\n";
-  }
-
-  function tryAll() {
-    attempts.forEach(function (uri, i) {
-      setTimeout(function () {
-        note((i + 1) + ". trying " + uri);
-        try { window.location.href = uri; }
-        catch (e) { note("   error: " + e); }
-      }, i * 700);
-    });
-  }
-
-  // Try once on load; if the WebView requires a user gesture, the buttons below will work.
-  tryAll();
-</script>
-
-<!-- Manual fallbacks: tap any of these -->
-<a class="btn" href="intent:#Intent;action=android.settings.SETTINGS;end">Settings (intent action)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.car.settings/.CarSettingsActivity;end">Car Settings (component)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.android.car.settings;end">Car Settings (package)</a>
-<a class="btn" href="android-app://com.android.car.settings">Car Settings (android-app link)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;component=com.android.settings/.Settings;end">Legacy Settings (component)</a>
-
-<h2>Diagnostics — do any of these open an app?</h2>
-<a class="btn" href="tel:+10000000000">tel: (dialer)</a>
-<a class="btn" href="geo:0,0?q=London">geo: (maps)</a>
-<a class="btn" href="market://details?id=com.android.vending">market: (Play Store)</a>
-<a class="btn" href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;end">Home launcher intent</a>
-
-<h2>Fingerprint</h2>
-<details>
-  <summary>Raw window interfaces (Object.keys(window))</summary>
-  <pre id="fp-interfaces"></pre>
-</details>
-<pre id="fingerprint"></pre>
-<script>
-(() => {
-  const results = {
+(function () {
+  const result = {
     userAgent: navigator.userAgent,
     url: location.href,
-    protocols: [...document.querySelectorAll('a')]
-      .map(a => a.protocol),
-    globals: Object.getOwnPropertyNames(window)
-      .filter(x => /android|mg|native|bridge|shell/i.test(x)),
-    interfaces: Object.keys(window),
-    webview: /wv/.test(navigator.userAgent),
-    secureContext: window.isSecureContext
+    android: /Android/i.test(navigator.userAgent),
+    webkit: !!window.webkit,
+    chrome: !!window.chrome,
+    secureContext: window.isSecureContext,
+    globals: Object.getOwnPropertyNames(window).filter(
+      x => /android|mg|native|bridge|shell/i.test(x)
+    ),
+    interfaces: Object.keys(window)
   };
 
-  console.log(results);
-  // On the head unit there's no devtools console, so mirror the result on-page.
-  const fp = document.getElementById('fingerprint');
-  if (fp) {
-    const display = Object.fromEntries(Object.entries(results).filter(([k]) => k !== 'interfaces'));
-    display['interfaceCount'] = results.interfaces.length;
-    fp.textContent = JSON.stringify(display, null, 2);
-  }
-  const fi = document.getElementById('fp-interfaces');
-  if (fi) fi.textContent = results.interfaces.join('\n');
-  return results;
+  document.getElementById("out").textContent =
+    JSON.stringify(result, null, 2);
 })();
 </script>
-
-<button onclick="tryAll()">Retry all attempts</button>
-
-<pre id="log"></pre>
 </body>
 </html>
