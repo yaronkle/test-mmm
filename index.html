@@ -1,26 +1,65 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 WebView Diagnostics</h3>
+<h3>TTInCar Native Bridge</h3>
 <pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
 
 <script>
 (function () {
-  const result = {
-    userAgent: navigator.userAgent,
-    url: location.href,
-    android: /Android/i.test(navigator.userAgent),
-    webkit: !!window.webkit,
-    chrome: !!window.chrome,
-    secureContext: window.isSecureContext,
-    globals: Object.getOwnPropertyNames(window).filter(
-      x => /android|mg|native|bridge|shell/i.test(x)
-    ),
-    interfaces: Object.keys(window)
+  const out = document.getElementById("out");
+  const obj = window.ttincarNativeObj;
+
+  if (!obj) {
+    out.textContent = "Native bridge not available";
+    return;
+  }
+
+  let results = {
+    exists: true,
+    type: typeof obj,
+    methods: [],
+    properties: [],
+    prototypeChain: []
   };
 
-  document.getElementById("out").textContent =
-    JSON.stringify(result, null, 2);
+  try {
+    let current = obj;
+    let depth = 0;
+
+    while (current && depth < 5) {
+      const names = Object.getOwnPropertyNames(current);
+
+      results.prototypeChain.push({
+        depth,
+        properties: names
+      });
+
+      names.forEach(name => {
+        const descriptor =
+          Object.getOwnPropertyDescriptor(current, name);
+
+        if (!descriptor) return;
+
+        const entry = {
+          name,
+          type: typeof descriptor.value
+        };
+
+        if (typeof descriptor.value === "function") {
+          results.methods.push(name);
+        } else {
+          results.properties.push(entry);
+        }
+      });
+
+      current = Object.getPrototypeOf(current);
+      depth++;
+    }
+  } catch (e) {
+    results.error = String(e);
+  }
+
+  out.textContent = JSON.stringify(results, null, 2);
 })();
 </script>
 </body>
