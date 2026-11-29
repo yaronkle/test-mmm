@@ -1,66 +1,43 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>TTInCar Native Bridge</h3>
-<pre id="out" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<h2>MG4 Native Bridge Inspector</h2>
+<pre id="result">Inspecting...</pre>
 
 <script>
-(function () {
-  const out = document.getElementById("out");
+const output = document.getElementById("result");
+
+try {
   const obj = window.ttincarNativeObj;
 
   if (!obj) {
-    out.textContent = "Native bridge not available";
-    return;
-  }
+    output.textContent = "Bridge not found";
+  } else {
+    let result = {
+      exists: true,
+      type: typeof obj,
+      properties: [],
+      prototype: []
+    };
 
-  let results = {
-    exists: true,
-    type: typeof obj,
-    methods: [],
-    properties: [],
-    prototypeChain: []
-  };
-
-  try {
     let current = obj;
-    let depth = 0;
 
-    while (current && depth < 5) {
+    for (let depth = 0; current && depth < 5; depth++) {
       const names = Object.getOwnPropertyNames(current);
 
-      results.prototypeChain.push({
-        depth,
-        properties: names
-      });
-
-      names.forEach(name => {
-        const descriptor =
-          Object.getOwnPropertyDescriptor(current, name);
-
-        if (!descriptor) return;
-
-        const entry = {
-          name,
-          type: typeof descriptor.value
-        };
-
-        if (typeof descriptor.value === "function") {
-          results.methods.push(name);
-        } else {
-          results.properties.push(entry);
-        }
+      result.prototype.push({
+        depth: depth,
+        names: names
       });
 
       current = Object.getPrototypeOf(current);
-      depth++;
     }
-  } catch (e) {
-    results.error = String(e);
-  }
 
-  out.textContent = JSON.stringify(results, null, 2);
-})();
+    output.textContent = JSON.stringify(result, null, 2);
+  }
+} catch (e) {
+  output.textContent = "ERROR: " + e;
+}
 </script>
 </body>
 </html>
