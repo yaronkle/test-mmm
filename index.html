@@ -6,8 +6,6 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-  // Cache-buster: redirect to a unique URL once per load so the WebView
-  // never serves a stale copy (the ?v= load doesn't loop).
   (function () {
     try {
       if (location.search.indexOf("v=") === -1) {
@@ -19,19 +17,18 @@
 <title>MG4</title>
 </head>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 — gallery launch test (real files)</h3>
-
-<a style="display:block;width:100%;margin:20px 0;padding:24px;font-size:20px;border:2px solid #0f0;border-radius:12px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="rtsp://1.2.3.4/stream">▶ OPEN RTSP PLAYER</a>
-
+<h3>MG4 — deep-link probes v4 (from firmware survey)</h3>
 <div id="btns"></div>
 <pre id="out"></pre>
 
 <script>
 const probes = [
-  ["rtsp://yaronkle.github.io/test-mmm/", "rtsp deep link -> OUR URL"],
-  ["file:///sdcard/DCIM/.thumbnails/1797068296038.jpg", "REAL jpg -> gallery3d"],
-  ["file:///sdcard/Downloads/AA_phone_thumbnail.png.pdf", "png.pdf (control)"],
-  ["file:///sdcard/DCIM/", "DCIM dir"]
+  ["HTTPS://yaronkle.github.io/test-mmm/", "UPPERCASE https -> musicbrowser WebActivity with OUR PAGE"],
+  ["HTTPS://example.com/", "uppercase https control"],
+  ["amzn://mp3", "Amazon Music"],
+  ["amznmp3://home", "Amazon Music alt"],
+  ["file:///sdcard/Download/test.mp3", "file+audio -> Amazon IntentProxy"],
+  ["content://media/external/audio/media/1", "content+audio -> Amazon"]
 ];
 const out = document.getElementById("out");
 const btns = document.getElementById("btns");
