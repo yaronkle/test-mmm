@@ -1,24 +1,53 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 — installed-app probes</h3>
-<p style="color:#aaa">Tap one at a time. App opens = installed with BROWSABLE filter. "Unable to open the app" toast = not installed.</p>
+<h3>MG4 — probe v2 (with launch detection)</h3>
+<p style="color:#aaa">Tap one at a time. Watch: (a) does any app open, (b) does a toast appear, (c) the log below.</p>
+<p style="color:#fa0">If a CHOOSER dialog ever appears: long-press any app in it and look for "App info" &mdash; that opens Android Settings!</p>
 
-<a class="btn" style="display:block;width:100%;margin:10px 0;padding:16px;font-size:16px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="ttincar://deeplink/main">1. ttincar://deeplink/main &mdash; the browser itself (confirms dispatch works)</a>
+<div id="btns"></div>
+<pre id="out"></pre>
 
-<a class="btn" style="display:block;width:100%;margin:10px 0;padding:16px;font-size:16px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="file:///sdcard/test.jpg">2. file:///sdcard/test.jpg &mdash; Gallery2</a>
-
-<a class="btn" style="display:block;width:100%;margin:10px 0;padding:16px;font-size:16px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="content://com.android.calendar/time/0">3. content://com.android.calendar/... &mdash; Calendar</a>
-
-<a class="btn" style="display:block;width:100%;margin:10px 0;padding:16px;font-size:16px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="foo://bar">4. foo://bar &mdash; CtsShimPrebuilt (matches ANY uri)</a>
-
-<pre id="log"></pre>
 <script>
-// Log which probes fired (for reference; the real signal is whether an app opens).
-document.addEventListener("click", function (e) {
-  if (e.target.tagName === "A") {
-    document.getElementById("log").textContent += "fired: " + e.target.href + "\n";
-  }
+const probes = [
+  ["ttincar://deeplink/main", "browser self (baseline)"],
+  ["file:///sdcard/Pictures/x.jpg", "file image"],
+  ["file:///sdcard/Download/x.mp4", "file video"],
+  ["rtsp://1.2.3.4/stream", "rtsp"],
+  ["content://com.android.calendar/time/0", "calendar content"],
+  ["content://media/external/images/media/1", "media content"],
+  ["content://com.android.contacts/contacts/1", "contacts content"],
+  ["tel:+10000000000", "tel"],
+  ["geo:0,0?q=test", "geo"],
+  ["market://details?id=com.android.vending", "market"],
+  ["mailto:test@test.com", "mailto"],
+  ["sms:+10000000000", "sms"],
+  ["mgstore://main", "mgstore guess"],
+  ["appstore://main", "appstore guess"]
+];
+
+const out = document.getElementById("out");
+const btns = document.getElementById("btns");
+
+function log(msg) {
+  out.textContent += new Date().toLocaleTimeString() + " " + msg + "\n";
+}
+
+// Detect the browser being backgrounded (a real app launched on top).
+document.addEventListener("visibilitychange", () => {
+  log(document.hidden ? "*** BROWSER HIDDEN — an app launched! ***" : "back visible");
+});
+
+probes.forEach(([uri, label], i) => {
+  const a = document.createElement("a");
+  a.href = uri;
+  a.textContent = (i + 1) + ". " + label + "  (" + uri + ")";
+  a.style.cssText = "display:block;width:100%;margin:10px 0;padding:14px;font-size:14px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-decoration:none";
+  a.onclick = () => {
+    log("probing: " + uri);
+    setTimeout(() => log("   (5s, no hidden event — toast or silent)"), 5000);
+  };
+  btns.appendChild(a);
 });
 </script>
 </body>
