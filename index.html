@@ -19,20 +19,18 @@
 <title>MG4</title>
 </head>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 — reopen media player</h3>
+<h3>MG4 — gallery launch test (real files)</h3>
 
 <a style="display:block;width:100%;margin:20px 0;padding:24px;font-size:20px;border:2px solid #0f0;border-radius:12px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="rtsp://1.2.3.4/stream">▶ OPEN RTSP PLAYER</a>
-
-<pre style="color:#aaa">Inside the player: print menu -> Save as PDF -> browse storage.
-(Then report DCIM image paths for the gallery launch test.)</pre>
 
 <div id="btns"></div>
 <pre id="out"></pre>
 
 <script>
 const probes = [
-  ["file:///sdcard/", "gallery - sdcard dir"],
-  ["file:///sdcard/DCIM/", "gallery - DCIM dir"]
+  ["file:///sdcard/DCIM/.thumbnails/1797068296038.jpg", "REAL jpg -> gallery3d"],
+  ["file:///sdcard/Downloads/AA_phone_thumbnail.png.pdf", "png.pdf (control)"],
+  ["file:///sdcard/DCIM/", "DCIM dir"]
 ];
 const out = document.getElementById("out");
 const btns = document.getElementById("btns");
@@ -45,8 +43,8 @@ document.addEventListener("visibilitychange", () => {
 probes.forEach(([uri, label], i) => {
   const a = document.createElement("a");
   a.href = uri;
-  a.textContent = (i + 1) + ". " + label;
-  a.style.cssText = "display:block;width:100%;margin:10px 0;padding:14px;font-size:14px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-decoration:none";
+  a.textContent = (i + 1) + ". " + label + "\n" + uri;
+  a.style.cssText = "display:block;width:100%;margin:10px 0;padding:14px;font-size:14px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-decoration:none;white-space:pre-wrap";
   a.onclick = () => log("probing: " + uri);
   btns.appendChild(a);
 });
