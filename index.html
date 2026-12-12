@@ -1,28 +1,25 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 — media app escape</h3>
+<h3>MG4 — targeted probes (installed apps)</h3>
+<p style="color:#aaa">Schemes guessed for apps confirmed in /Android/data. App opens = jackpot; toast = wrong guess.</p>
 
-<h4 style="color:#0f0">The rtsp player opened. Inside it, try in this order:</h4>
-<pre style="color:#aaa;white-space:pre-wrap;overflow-wrap:anywhere">1. Any TEXT FIELD -> keyboard -> LONG-PRESS COMMA , (or @)
-   -> keyboard settings -> search bar -> full Android Settings
-2. Any Share / More / cast / 3-dots menu -> share sheet
-   -> LONG-PRESS an app icon in it -> "App info" -> Settings
-3. Explore: menus, gear icon, error dialogs, back button behavior.
-   Report everything you see.</pre>
-
-<h4>Reopen / probe media apps</h4>
 <div id="btns"></div>
 <pre id="out"></pre>
 
 <script>
 const probes = [
-  ["rtsp://1.2.3.4/stream", "rtsp player (known launch)"],
+  ["amazonmusic://home", "Amazon Music"],
+  ["igo://", "iGO nav"],
+  ["igo9://", "iGO9"],
+  ["nng://", "NNG"],
+  ["onlinevideo://", "OnlineVideo"],
+  ["saicvideo://", "SAIC video"],
+  ["saic://main", "SAIC generic"],
+  ["file:///sdcard/", "gallery - sdcard dir"],
+  ["file:///sdcard/DCIM/", "gallery - DCIM dir"],
   ["mms://1.2.3.4/stream", "mms"],
-  ["udp://1.2.3.4:1234", "udp"],
-  ["rtp://1.2.3.4:1234", "rtp"],
-  ["rtsp://user:pass@1.2.3.4:554/live", "rtsp with creds"],
-  ["sdp://test", "sdp"]
+  ["udp://1.2.3.4:1234", "udp"]
 ];
 
 const out = document.getElementById("out");
@@ -36,7 +33,7 @@ document.addEventListener("visibilitychange", () => {
 probes.forEach(([uri, label], i) => {
   const a = document.createElement("a");
   a.href = uri;
-  a.textContent = (i + 1) + ". " + label;
+  a.textContent = (i + 1) + ". " + label + "  " + uri;
   a.style.cssText = "display:block;width:100%;margin:10px 0;padding:14px;font-size:14px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-decoration:none";
   a.onclick = () => log("probing: " + uri);
   btns.appendChild(a);
