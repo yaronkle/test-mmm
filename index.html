@@ -1,27 +1,21 @@
 <!DOCTYPE html>
 <html>
 <body style="background:#111;color:#0f0;font:14px monospace;padding:15px">
-<h3>MG4 — targeted probes (installed apps)</h3>
-<p style="color:#aaa">Schemes guessed for apps confirmed in /Android/data. App opens = jackpot; toast = wrong guess.</p>
+<h3>MG4 — reopen media player</h3>
+
+<a style="display:block;width:100%;margin:20px 0;padding:24px;font-size:20px;border:2px solid #0f0;border-radius:12px;background:#222;color:#0f0;text-align:center;text-decoration:none" href="rtsp://1.2.3.4/stream">▶ OPEN RTSP PLAYER</a>
+
+<pre style="color:#aaa">Inside the player: print menu -> Save as PDF -> browse storage.
+(Then report DCIM image paths for the gallery launch test.)</pre>
 
 <div id="btns"></div>
 <pre id="out"></pre>
 
 <script>
 const probes = [
-  ["amazonmusic://home", "Amazon Music"],
-  ["igo://", "iGO nav"],
-  ["igo9://", "iGO9"],
-  ["nng://", "NNG"],
-  ["onlinevideo://", "OnlineVideo"],
-  ["saicvideo://", "SAIC video"],
-  ["saic://main", "SAIC generic"],
   ["file:///sdcard/", "gallery - sdcard dir"],
-  ["file:///sdcard/DCIM/", "gallery - DCIM dir"],
-  ["mms://1.2.3.4/stream", "mms"],
-  ["udp://1.2.3.4:1234", "udp"]
+  ["file:///sdcard/DCIM/", "gallery - DCIM dir"]
 ];
-
 const out = document.getElementById("out");
 const btns = document.getElementById("btns");
 function log(msg) {
@@ -33,7 +27,7 @@ document.addEventListener("visibilitychange", () => {
 probes.forEach(([uri, label], i) => {
   const a = document.createElement("a");
   a.href = uri;
-  a.textContent = (i + 1) + ". " + label + "  " + uri;
+  a.textContent = (i + 1) + ". " + label;
   a.style.cssText = "display:block;width:100%;margin:10px 0;padding:14px;font-size:14px;border:1px solid #555;border-radius:8px;background:#222;color:#0f0;text-decoration:none";
   a.onclick = () => log("probing: " + uri);
   btns.appendChild(a);
